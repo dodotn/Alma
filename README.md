@@ -4,6 +4,8 @@ Ansible balík pre infra:
 - Web02: 192.168.10.20
 - DB: 192.168.10.50
 
+- Rozbaliť súbor ansible-package.zip
+
 Použitie:
 1. ansible-galaxy collection install community.mysql
 2. ansible-playbook -i inventory.ini site.yml
