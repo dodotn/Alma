@@ -1,0 +1,5 @@
+🌐 VM3 – Web02 (192.168.10.20)
+
+👉 IDENTICKÉ ako Web01, len:
+
+sudo hostnamectl set-hostname web02

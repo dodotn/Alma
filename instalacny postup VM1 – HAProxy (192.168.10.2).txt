@@ -1,0 +1,31 @@
+
+VM1 – HAProxy (192.168.10.2)
+1. Základ
+sudo hostnamectl set-hostname haproxy
+sudo adduser admin
+sudo usermod -aG sudo admin
+2. SSH
+sudo nano /etc/ssh/sshd_config
+PermitRootLogin no
+PasswordAuthentication yes
+sudo systemctl restart ssh
+3. Firewall
+sudo apt update
+sudo apt install ufw haproxy -y
+sudo ufw allow OpenSSH
+sudo ufw allow 80/tcp
+sudo ufw enable
+4. HAProxy config
+sudo nano /etc/haproxy/haproxy.cfg
+frontend http_front
+    bind *:80
+    default_backend web_backend
+
+backend web_backend
+    balance roundrobin
+    option httpchk GET /health.php
+    server web01 192.168.10.10:80 check
+    server web02 192.168.10.20:80 check
+sudo haproxy -c -f /etc/haproxy/haproxy.cfg
+sudo systemctl restart haproxy
+sudo systemctl enable haproxy

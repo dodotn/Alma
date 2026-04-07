@@ -1,0 +1,36 @@
+VM4 – DB (192.168.10.50)
+1. Základ
+sudo hostnamectl set-hostname db
+sudo apt update
+sudo apt install mariadb-server ufw -y
+2. Firewall
+sudo ufw allow OpenSSH
+sudo ufw allow from 192.168.10.10 to any port 3306
+sudo ufw allow from 192.168.10.20 to any port 3306
+sudo ufw enable
+3. Povolenie remote prístupu
+sudo nano /etc/mysql/mariadb.conf.d/50-server.cnf
+bind-address = 0.0.0.0
+sudo systemctl restart mariadb
+4. DB setup
+sudo mysql
+CREATE DATABASE ovocie;
+
+CREATE USER 'alma'@'192.168.10.10' IDENTIFIED BY 'Alma123!';
+CREATE USER 'alma'@'192.168.10.20' IDENTIFIED BY 'Alma123!';
+
+GRANT ALL PRIVILEGES ON ovocie.* TO 'alma'@'192.168.10.10';
+GRANT ALL PRIVILEGES ON ovocie.* TO 'alma'@'192.168.10.20';
+
+FLUSH PRIVILEGES;
+
+USE ovocie;
+
+CREATE TABLE produkty (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nazov VARCHAR(50),
+    cena INT
+);
+
+INSERT INTO produkty VALUES (NULL,'jablka',10);
+INSERT INTO produkty VALUES (NULL,'citrony',20);

@@ -1,0 +1,66 @@
+VM2 – Web01 (192.168.10.10)
+1. Základ
+sudo hostnamectl set-hostname web01
+sudo adduser admin
+sudo usermod -aG sudo admin
+2. Firewall
+sudo apt update
+sudo apt install ufw nginx php-fpm php-mysql mariadb-client -y
+sudo ufw allow OpenSSH
+sudo ufw allow 80/tcp
+sudo ufw enable
+3. Aplikácia
+sudo rm -f /var/www/html/index.nginx-debian.html
+sudo nano /var/www/html/index.php
+<?php
+$conn = new mysqli("192.168.10.50", "alma", "heslo", "ovocie");
+if ($conn->connect_error) die("DB ERROR");
+
+if (isset($_POST['add'])) {
+    $conn->query("INSERT INTO produkty (nazov,cena) VALUES ('{$_POST['nazov']}','{$_POST['cena']}')");
+}
+
+if (isset($_GET['delete'])) {
+    $conn->query("DELETE FROM produkty WHERE id=".$_GET['delete']);
+}
+
+$result = $conn->query("SELECT * FROM produkty");
+
+echo "<h2>Server: ".gethostname()."</h2>";
+
+while($row = $result->fetch_assoc()) {
+    echo "{$row['nazov']} {$row['cena']} <a href='?delete={$row['id']}'>X</a><br>";
+}
+?>
+
+<form method="POST">
+<input name="nazov">
+<input name="cena">
+<button name="add">Pridať</button>
+</form>
+4. Health check
+sudo nano /var/www/html/health.php
+<?php echo "OK"; ?>
+5. Nginx
+sudo nano /etc/nginx/sites-available/default
+server {
+    listen 80;
+    root /var/www/html;
+    index index.php;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location = /health.php {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/run/php/php8.1-fpm.sock;
+    }
+
+    location ~ \.php$ {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/run/php/php8.1-fpm.sock;
+    }
+}
+sudo nginx -t
+sudo systemctl restart nginx

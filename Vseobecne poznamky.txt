@@ -1,0 +1,111 @@
+📄 1. Topology
+
+Architektúra riešenia je navrhnutá ako 4-vrstvová infraštruktúra s oddelením aplikačnej a databázovej vrstvy.
+Použitá architektúra:
+HyperV na Win11
+NAT
+
+4
+Popis:
+HAProxy slúži ako vstupný bod (reverse proxy + load balancer)
+Web01 a Web02 hostujú rovnakú PHP aplikáciu
+DB server obsahuje databázu a je dostupný len pre web servery
+komunikácia prebieha v rámci internej siete 192.168.10.0/24
+2. IP addresses and server roles
+Server	IP adresa	Rola
+HAProxy	192.168.10.2	Load balancer / Reverse proxy
+Web01	192.168.10.10	Web server (Nginx + PHP)
+Web02	192.168.10.20	Web server (Nginx + PHP)
+DB	192.168.10.50	Databázový server (MariaDB)
+ Komunikačný tok
+Klient → HAProxy (192.168.10.2)
+HAProxy → Web01 / Web02 (round-robin)
+Web server → DB server (192.168.10.50)
+ Bezpečnostný model
+DB server akceptuje spojenia len z:
+192.168.10.10 (Web01)
+192.168.10.20 (Web02)
+HAProxy nemá priamy prístup do DB
+SSH root login je zakázaný
+⚙️ 3. List of installed services
+ HAProxy server
+
+Hlavné služby:
+
+haproxy – load balancer
+ufw – firewall
+openssh-server – vzdialený prístup
+
+Funkcia:
+
+distribúcia HTTP požiadaviek medzi Web01 a Web02
+health check endpoint /health.php
+ Web01 / Web02
+
+Hlavné služby:
+
+nginx – web server
+php-fpm – spracovanie PHP
+php-mysql – DB konektivita
+mariadb-client – testovanie DB spojenia
+ufw – firewall
+
+Funkcia:
+
+hostovanie PHP aplikácie
+komunikácia s databázou
+zobrazovanie dynamických dát
+ DB server
+
+Hlavné služby:
+
+mariadb-server – databázový server
+ufw – firewall
+
+Funkcia:
+
+ukladanie dát aplikácie
+správa tabuľky produkty
+obmedzenie prístupu podľa IP
+ Databázový model
+
+Databáza: ovocie
+Tabuľka: produkty
+
+ID	názov	cena
+1	jablka	10
+2	citrony	20
+ Load balancing
+
+Použitý algoritmus:
+
+round-robin
+
+Funkcia:
+
+rovnomerné rozdelenie požiadaviek medzi Web01 a Web02
+ Health check
+endpoint: /health.php
+odpoveď: OK
+používa ho HAProxy na detekciu dostupnosti serverov
+ High availability
+pri výpadku jedného web servera:
+HAProxy automaticky presmeruje traffic na druhý server
+aplikácia zostáva dostupná
+ Monitoring a troubleshooting
+
+Použité nástroje:
+
+journalctl -u haproxy
+tail -f /var/log/nginx/access.log
+tail -f /var/log/nginx/error.log
+📌 Záver
+
+Implementované riešenie zabezpečuje:
+
+oddelenie vrstiev (web / DB)
+škálovateľnosť (2 web servery)
+vysokú dostupnosť (failover)
+základné zabezpečenie (firewall + DB access control)
+
+

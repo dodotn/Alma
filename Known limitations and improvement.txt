@@ -1,0 +1,93 @@
+ Known limitations (Obmedzenia riešenia)
+1.  Žiadne HTTPS
+komunikácia prebieha cez HTTP (port 80)
+dáta nie sú šifrované
+náchylné na MITM útoky
+2.  Single point of failure (HAProxy)
+existuje len 1 HAProxy server
+ak spadne → celá aplikácia je nedostupná
+3.  Jediný databázový server
+DB nemá replikáciu ani failover
+výpadok DB = výpadok celej aplikácie
+4.  Jednoduchá PHP aplikácia
+chýba:
+validácia vstupov
+ochrana proti SQL injection (v niektorých častiach)
+autentifikácia používateľov
+nie je pripravená na produkciu
+5.  Žiadne centrálne logovanie
+logy sú roztrúsené:
+HAProxy
+Nginx
+MariaDB
+ťažšie sa diagnostikujú problémy
+6.  Bez monitoring systému
+nie je sledované:
+CPU
+RAM
+dostupnosť služieb
+výpadok sa zisťuje manuálne
+7.  Hardcoded konfigurácia
+IP adresy a DB credentials sú natvrdo v kóde
+zlá škálovateľnosť a bezpečnosť
+8.  Bez session managementu
+load balancing nepoužíva sticky sessions
+problém pre komplexnejšie aplikácie
+
+
+ Possible improvements (Možné vylepšenia)
+1.  HTTPS (SSL/TLS)
+nasadiť certifikát (napr. Let's Encrypt)
+HAProxy terminácia TLS
+HTTP → HTTPS redirect
+2.  High Availability pre HAProxy
+pridať druhý HAProxy server
+použiť:
+Keepalived (VRRP)
+virtuálna IP
+3.  Databázová replikácia
+master-slave alebo cluster:
+MariaDB replication
+zvýšenie dostupnosti
+4.  Monitoring
+
+Nasadiť:
+
+Prometheus + Grafana
+alebo Netdata
+
+Monitorovať:
+
+load
+latency
+health checks
+5.  Centralizované logovanie
+napr.:
+ELK stack (Elasticsearch, Logstash, Kibana)
+jednoduchšie troubleshooting
+6.  Bezpečnosť aplikácie
+použiť prepared statements všade
+validácia inputov
+escaping outputu
+nasadenie SIEM
+zaviesť login systém
+7.  Konfigurovateľnosť
+presunúť DB údaje do:
+.env súboru
+lepší deployment
+8.  Kontajnerizácia
+použiť Docker:
+HAProxy container
+Nginx container
+DB container
+9.  Automatizácia
+použiť:
+Ansible
+Terraform
+
+ rýchle nasadenie infraštruktúry
+
+10.  Lepší load balancing
+algoritmy:
+least connections
+sticky sessions
